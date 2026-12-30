@@ -78,6 +78,36 @@
           pkgs.runCommand "nixon-parse-packages-test" { } ''
             touch "$out"
           '';
+
+        home-manager-module =
+          let
+            evaled = pkgs.lib.evalModules {
+              modules = [
+                inputs.self.homeManagerModules.default
+                ({ lib, ... }: {
+                  options.home.packages = lib.mkOption {
+                    type = lib.types.listOf lib.types.package;
+                    default = [ ];
+                  };
+                  config = {
+                    _module.args = { inherit pkgs; };
+                    programs.nixon = {
+                      enable = true;
+                      dotfilesDir = "/tmp/dotfiles";
+                      packagesFile = "modules/home-manager/packages.txt";
+                      nixpkgsInput = "nixpkgs";
+                      switchCommand = ''nix run "$NIXON_DOTFILES#switch"'';
+                    };
+                  };
+                })
+              ];
+            };
+            wrapped = builtins.head evaled.config.home.packages;
+          in
+          pkgs.runCommand "nixon-hm-module-test" { } ''
+            ${pkgs.lib.getExe wrapped} --version | grep -q '^nixon '
+            touch "$out"
+          '';
       });
     };
 }

@@ -12,21 +12,25 @@ let
     text = ''
       ${lib.optionalString (cfg.dotfilesDir != null) ''
         if [[ -z "''${NIXON_DOTFILES:-}" ]]; then
+          # shellcheck disable=SC2016
           export NIXON_DOTFILES=${lib.escapeShellArg cfg.dotfilesDir}
         fi
       ''}
       ${lib.optionalString (cfg.packagesFile != null) ''
         if [[ -z "''${NIXON_PACKAGES_FILE:-}" ]]; then
+          # shellcheck disable=SC2016
           export NIXON_PACKAGES_FILE=${lib.escapeShellArg cfg.packagesFile}
         fi
       ''}
       ${lib.optionalString (cfg.nixpkgsInput != null) ''
         if [[ -z "''${NIXON_NIXPKGS_INPUT:-}" ]]; then
+          # shellcheck disable=SC2016
           export NIXON_NIXPKGS_INPUT=${lib.escapeShellArg cfg.nixpkgsInput}
         fi
       ''}
       ${lib.optionalString (cfg.switchCommand != null) ''
         if [[ -z "''${NIXON_SWITCH_CMD:-}" ]]; then
+          # shellcheck disable=SC2016
           export NIXON_SWITCH_CMD=${lib.escapeShellArg cfg.switchCommand}
         fi
       ''}
